@@ -62,7 +62,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 <header class="nav"><div class="wrap nav-inner">
   <a class="logo" href="/">${LOGO} Echoly</a>
   <a class="nav-link" href="/learn/">Phrase guides</a>
-  <a class="btn btn-primary btn-small" href="/app.html?utm_source=guide&utm_medium=nav">Try it free</a>
+  <a class="btn btn-primary btn-small" href="/app.html?from=guide_nav">Try it free</a>
 </div></header>
 <main class="wrap">
 ${body}
@@ -99,7 +99,7 @@ document.addEventListener("click", function (e) {
 }
 
 function practiceUrl(lang, sit, medium) {
-    const p = new URLSearchParams({ lang: lang.app, topic: sit.topic, title: sit.topicTitle, utm_source: "guide", utm_medium: medium });
+    const p = new URLSearchParams({ lang: lang.app, topic: sit.topic, title: sit.topicTitle, from: `guide_${medium}` });
     return `/app.html?${p.toString()}`;
 }
 
@@ -201,7 +201,7 @@ function languageIndex(lang) {
 <section class="cta-card">
   <h2>Got a situation that isn't here?</h2>
   <p>Describe anything, like calling your landlord or meeting your partner's parents, and rehearse it in ${esc(lang.name)}.</p>
-  <a class="btn btn-primary" data-cta="lang-index" href="/app.html?lang=${encodeURIComponent(lang.app)}&utm_source=guide&utm_medium=lang-index">Start practicing ${esc(lang.name)} free →</a>
+  <a class="btn btn-primary" data-cta="lang-index" href="/app.html?lang=${encodeURIComponent(lang.app)}&from=guide_lang-index">Start practicing ${esc(lang.name)} free →</a>
 </section>`;
     return shell({
         title: `${lang.name} Phrases for Everyday Situations | Echoly`,
@@ -225,7 +225,7 @@ ${blocks}
 <section class="cta-card">
   <h2>Practice any of these out loud</h2>
   <p>Echoly lets you have the whole conversation with an AI partner in 20 languages. Free, no signup needed.</p>
-  <a class="btn btn-primary" data-cta="root-index" href="/app.html?utm_source=guide&utm_medium=root-index">Start a free conversation →</a>
+  <a class="btn btn-primary" data-cta="root-index" href="/app.html?from=guide_root-index">Start a free conversation →</a>
 </section>`;
     return shell({
         title: "Free Phrase Guides for Real-Life Conversations | Echoly",
