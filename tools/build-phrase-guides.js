@@ -183,9 +183,40 @@ function guidePage(lang, sit) {
     return shell({ title, description, canonical, body, jsonLd, lang });
 }
 
+// Trip pages (e.g. learn/spanish/mexico-city.html) are written by hand, not
+// generated from the data file. Any other .html file in a language folder
+// counts as one: it is listed on the indexes and in sitemap.xml, and is
+// never overwritten. Name, icon and phrase count are read from the page.
+const unescapeHtml = s => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+    .replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+function tripPages(lang) {
+    const dir = path.join(OUT, lang.slug);
+    if (!fs.existsSync(dir)) return [];
+    const generated = new Set(["index", ...SITUATIONS.map(s => s.slug)]);
+    return fs.readdirSync(dir)
+        .filter(f => f.endsWith(".html") && !generated.has(f.slice(0, -5)))
+        .sort()
+        .map(f => {
+            const html = fs.readFileSync(path.join(dir, f), "utf8");
+            const h1 = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || "";
+            const icon = ((html.match(/<p class="eyebrow">\s*(\S+)/) || [])[1] || "✈️");
+            const count = ((html.match(/<title>[^<]*?(\d+) Phrases/i) || [])[1]);
+            const name = unescapeHtml(h1.replace(/<[^>]+>/g, "").split(":")[0].trim()) || `${lang.name} for your trip`;
+            return { slug: f.slice(0, -5), href: `/learn/${lang.slug}/${f}`, name, icon, count };
+        });
+}
+
 function languageIndex(lang) {
     const canonical = `${SITE}/learn/${lang.slug}/`;
-    const cards = SITUATIONS.map(s => `
+    const tripCards = tripPages(lang).map(t => `
+    <a class="card" href="${t.href}">
+      <span class="card-icon">${t.icon}</span>
+      <b>${esc(t.name)}</b>
+      <span>${t.count ? `${t.count} phrases` : "Phrases"} for your trip, with audio and local tips</span>
+    </a>`).join("");
+    const cards = tripCards + SITUATIONS.map(s => `
     <a class="card" href="/learn/${lang.slug}/${s.slug}.html">
       <span class="card-icon">${s.icon}</span>
       <b>How to ${esc(s.title)} in ${esc(lang.name)}</b>
@@ -217,11 +248,17 @@ function rootIndex() {
     <h2><a href="/learn/${l.slug}/">${esc(l.name)}</a>${l.note ? ` <small>${esc(l.note)}</small>` : ""}</h2>
     <div class="chips">${SITUATIONS.map(s => `<a class="chip" href="/learn/${l.slug}/${s.slug}.html">${s.icon} ${esc(cap(s.title))}</a>`).join("")}</div>
   </section>`).join("");
+    const trips = LANGUAGES.flatMap(tripPages);
+    const tripBlock = trips.length ? `
+  <section class="lang-block">
+    <h2>Going on a trip?</h2>
+    <div class="chips">${trips.map(t => `<a class="chip" href="${t.href}">${t.icon} ${esc(t.name)}</a>`).join("")}</div>
+  </section>` : "";
     const body = `
 <p class="eyebrow">Free phrase guides</p>
 <h1>The phrases you'll actually use, in 5 languages</h1>
 <p class="lead">Short guides for the conversations you'll really have, each with audio, an example conversation and a one-tap way to practice it out loud.</p>
-${blocks}
+${tripBlock}${blocks}
 <section class="cta-card">
   <h2>Practice any of these out loud</h2>
   <p>Echoly lets you have the whole conversation with an AI partner in 20 languages. Free, no signup needed.</p>
@@ -324,6 +361,7 @@ for (const lang of LANGUAGES) {
         write(`learn/${lang.slug}/${sit.slug}.html`, guidePage(lang, sit));
         urls.push(`${SITE}/learn/${lang.slug}/${sit.slug}.html`);
     }
+    for (const trip of tripPages(lang)) urls.push(`${SITE}${trip.href}`);
 }
 
 const sitemapEntries = [
@@ -338,4 +376,4 @@ ${sitemapEntries.map(e => `  <url>\n    <loc>${e.loc}</loc>\n    <changefreq>${e
 </urlset>
 `);
 
-console.log(`Built ${urls.length} pages under /learn/ and updated sitemap.xml.`);
+console.log(`Built the /learn/ guides and updated sitemap.xml (${urls.length} guide URLs, including ${LANGUAGES.flatMap(tripPages).length} hand-written trip pages).`);
