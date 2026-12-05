@@ -143,6 +143,7 @@ function guidePage(lang, sit) {
   <p class="lead">${esc(sit.intro)}</p>
 
   <a class="cta-inline" data-cta="top" href="${practiceUrl(lang, sit, "top")}">Practice this conversation out loud, free →</a>
+  <a class="cta-test" data-cta="test" href="/test?lang=${encodeURIComponent(lang.app)}&amp;utm_source=guide&amp;utm_medium=site&amp;utm_campaign=${lang.slug}_${sit.slug}">🎤 Trip coming up? Take the free 60-second ${esc(lang.name)} speaking test</a>
 
   <h2>Key ${esc(lang.name)} phrases</h2>
   <table class="phrases">
@@ -233,7 +234,8 @@ function languageIndex(lang) {
   <h2>Got a situation that isn't here?</h2>
   <p>Describe anything, like calling your landlord or meeting your partner's parents, and rehearse it in ${esc(lang.name)}.</p>
   <a class="btn btn-primary" data-cta="lang-index" href="/app.html?lang=${encodeURIComponent(lang.app)}&from=guide_lang-index">Start practicing ${esc(lang.name)} free →</a>
-</section>`;
+</section>
+<p><a class="cta-test" data-cta="test-lang-index" href="/test?lang=${encodeURIComponent(lang.app)}&amp;utm_source=guide&amp;utm_medium=site&amp;utm_campaign=${lang.slug}_index">🎤 How good is your ${esc(lang.name)}, really? Take the free 60-second speaking test</a></p>`;
     return shell({
         title: `${lang.name} Phrases for Everyday Situations | Echoly`,
         description: `Learn the ${lang.name} phrases for ordering coffee, restaurants, directions, hotels, introductions and doctor's appointments, with audio and example conversations.`,
@@ -295,6 +297,8 @@ h2 small{font-family:'Inter',sans-serif;font-size:13px;color:var(--ink-soft);fon
 .lead{font-size:18px;color:var(--ink-soft);margin:0 0 18px}
 .cta-inline{display:inline-block;font-weight:700;color:var(--accent);text-decoration:none;border-bottom:2px solid var(--accent-soft)}
 .cta-inline:hover{border-color:var(--accent)}
+.cta-test{display:block;margin:14px 0 0;padding:12px 14px;border:1.5px dashed var(--accent);border-radius:12px;font-weight:700;color:var(--ink);text-decoration:none;background:#fff}
+.cta-test:hover{background:var(--accent-soft)}
 .phrases{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
 .phrases th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);padding:11px 14px;background:var(--bg-deep)}
 .phrases td{padding:11px 14px;border-top:1px solid var(--border);vertical-align:top}
@@ -366,6 +370,7 @@ for (const lang of LANGUAGES) {
 
 const sitemapEntries = [
     { loc: `${SITE}/`, freq: "weekly", pri: "1.0" },
+    { loc: `${SITE}/test`, freq: "monthly", pri: "0.9" },
     ...urls.map(u => ({ loc: u, freq: "monthly", pri: u.endsWith("/learn/") ? "0.8" : "0.7" })),
     { loc: `${SITE}/privacy.html`, freq: "monthly", pri: "0.3" },
     { loc: `${SITE}/tos.html`, freq: "monthly", pri: "0.3" }

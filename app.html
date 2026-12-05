@@ -109,6 +109,11 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       try { if (window.fbq) window.fbq("track", "CompleteRegistration"); } catch (e) {}
       return;
     }
+    if (name === "pack_purchased") {
+      try { if (window.ttq) window.ttq.track("CompletePayment", { content_name: "trip_pass" }); } catch (e) {}
+      try { if (window.fbq) window.fbq("track", "Purchase", { content_name: "trip_pass", value: 0, currency: "USD" }); } catch (e) {}
+      return;
+    }
     if (name === "message_sent" && !adReplyTracked) {
       adReplyTracked = true;
       try { if (window.ttq) window.ttq.track("ViewContent", { content_name: "first_reply" }); } catch (e) {}
@@ -3465,6 +3470,29 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   const urlParams = new URLSearchParams(location.search);
   const requestedAuthMode = urlParams.has("signup") ? "signup" : (urlParams.has("signin") ? "signin" : null);
   const requestedLanguage = urlParams.get("lang");
+  // ?trippack=1 comes from the speaking test's "Get my Trip Pass" button:
+  // sign in (or sign up) if needed, then straight to Stripe Checkout.
+  // Remembered for this tab so it survives the Google sign-in redirect.
+  const TRIP_PENDING_KEY = "echoly_pending_trippack";
+  if (urlParams.get("trippack") === "1") {
+    try {
+      sessionStorage.setItem(TRIP_PENDING_KEY, JSON.stringify({
+        language: urlParams.get("lang") || "", score: urlParams.get("score") || ""
+      }));
+    } catch (e) { /* non-fatal */ }
+  }
+  function pendingTripPack() {
+    try { return JSON.parse(sessionStorage.getItem(TRIP_PENDING_KEY) || "null"); } catch (e) { return null; }
+  }
+  // Creator/partner ref from a getecholy.com/test?ref=… link (saved by the
+  // test page), passed to Stripe so commissions can be matched to sales.
+  function partnerRef() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("echoly_partner_ref") || "null");
+      if (saved && saved.ref && Date.now() - saved.at < 30 * 864e5) return saved.ref;
+    } catch (e) { /* none */ }
+    return "";
+  }
   // ?topic=… (with ?lang=…) comes from the phrase-guide pages' "practice
   // this conversation" buttons: skip onboarding and start that conversation.
   const requestedTopic = (urlParams.get("topic") || "").slice(0, 200);
@@ -5516,10 +5544,16 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       const isPremium = !!(billingStatus && billingStatus.premium);
       const remaining = billingStatus && typeof billingStatus.dailyRemaining === "number" ? billingStatus.dailyRemaining : null;
       const referralBonus = billingStatus && typeof billingStatus.referralBonus === "number" ? billingStatus.referralBonus : 0;
-      const planBadge = isPremium
+      const tripUntil = billingStatus && billingStatus.tripPassUntil ? new Date(billingStatus.tripPassUntil) : null;
+      const tripOnly = isPremium && tripUntil && !billingStatus.subscriber;
+      const planBadge = tripOnly
+        ? `<span class="account-plan-badge account-plan-badge--premium">✈️ Trip Pass · until ${tripUntil.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>`
+        : isPremium
         ? `<span class="account-plan-badge account-plan-badge--premium">✨ Premium</span>`
         : `<span class="account-plan-badge">Free plan${remaining !== null ? ` · ${remaining} convo${remaining === 1 ? "" : "s"} left today` : ""}</span>`;
-      const planBtn = isPremium
+      const planBtn = tripOnly
+        ? ""
+        : isPremium
         ? `<button class="account-btn account-btn--ghost" id="accountManageBillingBtn">Manage subscription</button>`
         : `<button class="account-btn" id="accountUpgradeBtn">${trialOfferAvailable() ? `Try Premium free for ${trialDaysOffered()} days` : "Upgrade to Premium"}</button>`;
       // Shown once, right after a successful claim (see claimReferralIfPending) —
@@ -5780,6 +5814,57 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       trackEvent("checkout_error", { reason: "network_error" });
       showHomeError("Couldn't start checkout.");
     }
+  }
+
+  async function startTripCheckout() {
+    if (!currentUser) return;
+    const pending = pendingTripPack() || {};
+    try { sessionStorage.removeItem(TRIP_PENDING_KEY); } catch (e) { /* non-fatal */ }
+    trackEvent("pack_checkout_started", { language: pending.language || "", partner_ref: partnerRef() || undefined });
+    try {
+      const headers = await authHeaders();
+      const res = await fetch(`${API_BASE}/billing/create-trip-checkout`, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: currentUser.email || undefined,
+          language: pending.language || "",
+          testScore: pending.score || "",
+          partnerRef: partnerRef()
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        trackEvent("checkout_redirect", { product: "trip_pass" });
+        window.location.href = data.url;
+      } else {
+        trackEvent("checkout_error", { reason: data.error || "unknown", product: "trip_pass" });
+        showHomeError(data.error || "Couldn't start checkout.");
+      }
+    } catch (e) {
+      trackEvent("checkout_error", { reason: "network_error", product: "trip_pass" });
+      showHomeError("Couldn't start checkout.");
+    }
+  }
+
+  // Same idea as confirmUpgradeAfterCheckout: only count the purchase once
+  // the server (fed by Stripe's webhook) shows the pass.
+  async function confirmTripPassAfterCheckout() {
+    for (let i = 0; i < 6; i++) {
+      const status = await refreshBillingStatus();
+      if (status && status.tripPassUntil) {
+        const key = "echoly_trippass_tracked_" + (currentUser ? currentUser.uid : "anon") + "_" + status.tripPassUntil;
+        let already = false;
+        try { already = localStorage.getItem(key) === "1"; } catch (e) { /* non-fatal */ }
+        if (!already) {
+          trackEvent("pack_purchased", { partner_ref: partnerRef() || undefined });
+          try { localStorage.setItem(key, "1"); } catch (e) { /* non-fatal */ }
+        }
+        return;
+      }
+      await new Promise(r => setTimeout(r, 2500));
+    }
+    trackEvent("trippass_return_unconfirmed");
   }
 
   async function openBillingPortal() {
@@ -6073,6 +6158,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       // transcript array declared above, which has no replaceState.
       window.history.replaceState({}, "", location.pathname);
       confirmUpgradeAfterCheckout();
+    } else if (new URLSearchParams(location.search).get("trippack") === "done") {
+      window.history.replaceState({}, "", location.pathname);
+      confirmTripPassAfterCheckout();
+    } else if (pendingTripPack()) {
+      refreshBillingStatus();
+      startTripCheckout();
     } else {
       refreshBillingStatus();
       claimReferralIfPending();
@@ -6091,7 +6182,11 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     try { localStorage.removeItem(REMINDERS_KEY); } catch (e) { /* non-fatal */ }
     renderAccountCard();
     renderReminderPrompt();
-    if (requestedAuthMode && !requestedAuthModeConsumed) {
+    if (pendingTripPack() && !requestedAuthModeConsumed) {
+      requestedAuthModeConsumed = true;
+      enterApp({ skipOnboarding: true });
+      openAuthModal("signup", "Create a free account to get your Trip Pass. Your pass is saved to it, so it works on any device.");
+    } else if (requestedAuthMode && !requestedAuthModeConsumed) {
       requestedAuthModeConsumed = true;
       enterApp({ skipOnboarding: true });
       openAuthModal(requestedAuthMode);

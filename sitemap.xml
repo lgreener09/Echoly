@@ -6,6 +6,11 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://getecholy.com/test</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://getecholy.com/learn/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -71,6 +76,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://getecholy.com/learn/spanish/mexico-city.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://getecholy.com/learn/french/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -127,6 +137,11 @@
   </url>
   <url>
     <loc>https://getecholy.com/learn/french/make-small-talk.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://getecholy.com/learn/french/paris.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -251,6 +266,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://getecholy.com/learn/italian/rome.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://getecholy.com/learn/portuguese/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -319,20 +339,5 @@
     <loc>https://getecholy.com/tos.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://getecholy.com/learn/spanish/mexico-city.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://getecholy.com/learn/italian/rome.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://getecholy.com/learn/french/paris.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
 </urlset>

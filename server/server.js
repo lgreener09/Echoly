@@ -139,12 +139,22 @@ function billingCollection() {
 // Also carries the free-tier bookkeeping (today's conversation count and
 // referral bonus) — see "Free-tier usage + referrals" below for why those
 // moved here from in-memory Maps.
+// "premium" means "gets Premium features right now": either an active
+// subscription (stored as `premium`, set by the Stripe subscription webhooks)
+// or an unexpired one-time Trip Pass (`tripPassUntil`, ms since epoch).
+// They're stored separately so a subscription ending never cancels a Trip
+// Pass someone paid for, and vice versa.
 async function getBillingRecord(uid) {
-    if (!db) return { premium: false, stripeCustomerId: null, ...memoryUsageFor(uid) };
+    if (!db) return { premium: false, subscriber: false, tripPassUntil: null, stripeCustomerId: null, ...memoryUsageFor(uid) };
     const snap = await billingCollection().doc(uid).get();
     const data = snap.exists ? snap.data() : {};
+    const subscriber = data.premium === true;
+    const tripPassUntil = typeof data.tripPassUntil === "number" ? data.tripPassUntil : null;
+    const tripPassActive = !!tripPassUntil && tripPassUntil > Date.now();
     return {
-        premium: data.premium === true,
+        premium: subscriber || tripPassActive,
+        subscriber,
+        tripPassUntil: tripPassActive ? tripPassUntil : null,
         stripeCustomerId: data.stripeCustomerId || null,
         referralBonus: typeof data.referralBonus === "number" ? data.referralBonus : 0,
         referredBy: data.referredBy || null,
@@ -2624,12 +2634,112 @@ async function isTrialEligible(customerId) {
 // GET /billing/plan — public: the Premium price and trial length, for the
 // landing page's pricing section and the app's upgrade prompts.
 app.get("/billing/plan", async (req, res) => {
+    let tripPack = null;
+    try { tripPack = await getTripPackInfo(); } catch (e) { console.error("Couldn't load Trip Pass price:", e.message); }
     try {
         const plan = await getPlanInfo();
-        res.json({ configured: !!plan, price: plan, trialDays: PREMIUM_TRIAL_DAYS });
+        res.json({ configured: !!plan, price: plan, trialDays: PREMIUM_TRIAL_DAYS, tripPack });
     } catch (error) {
         console.error("Couldn't load plan:", error.message);
-        res.json({ configured: false, price: null, trialDays: PREMIUM_TRIAL_DAYS });
+        res.json({ configured: false, price: null, trialDays: PREMIUM_TRIAL_DAYS, tripPack });
+    }
+});
+
+// ---------- Trip Pass (one-time purchase) ----------
+// For travellers who won't sign up for a monthly subscription for a trip
+// that's two weeks away: one payment, Premium for TRIP_PASS_DAYS, no
+// renewal. Off until STRIPE_TRIP_PRICE_ID is set to a ONE-TIME Stripe price.
+const TRIP_PASS_DAYS = (() => {
+    const n = parseInt(process.env.TRIP_PASS_DAYS, 10);
+    return Number.isInteger(n) && n >= 1 && n <= 365 ? n : 30;
+})();
+let tripPackCache = null;
+let tripPackCacheAt = 0;
+async function getTripPackInfo() {
+    if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_TRIP_PRICE_ID) return null;
+    if (tripPackCache && Date.now() - tripPackCacheAt < 10 * 60 * 1000) return tripPackCache;
+    const price = await getStripe().prices.retrieve(process.env.STRIPE_TRIP_PRICE_ID);
+    tripPackCache = {
+        amount: price.unit_amount,
+        currency: (price.currency || "usd").toUpperCase(),
+        days: TRIP_PASS_DAYS
+    };
+    tripPackCacheAt = Date.now();
+    return tripPackCache;
+}
+
+// Finds (or creates) this learner's Stripe customer — shared by the
+// subscription and Trip Pass checkouts so one person never ends up with two
+// Stripe customers.
+async function ensureStripeCustomer(uid, email) {
+    let { stripeCustomerId: customerId } = await getBillingRecord(uid);
+    if (!customerId) {
+        const customer = await getStripe().customers.create({
+            email: typeof email === "string" ? email : undefined,
+            metadata: { firebaseUid: uid }
+        });
+        customerId = customer.id;
+        await setBillingRecord(uid, { stripeCustomerId: customerId });
+    }
+    return customerId;
+}
+
+// Adds TRIP_PASS_DAYS to the learner's pass (from now, or from the end of a
+// pass they already have). Stripe can deliver the same webhook more than
+// once, so the checkout session id is remembered and a repeat is ignored.
+async function grantTripPass(uid, sessionId) {
+    if (!db) return;
+    const ref = billingCollection().doc(uid);
+    await db.runTransaction(async tx => {
+        const snap = await tx.get(ref);
+        const data = snap.exists ? snap.data() : {};
+        const granted = Array.isArray(data.tripPassSessions) ? data.tripPassSessions : [];
+        if (granted.includes(sessionId)) return;
+        const current = typeof data.tripPassUntil === "number" ? data.tripPassUntil : 0;
+        const from = Math.max(Date.now(), current);
+        tx.set(ref, {
+            tripPassUntil: from + TRIP_PASS_DAYS * 24 * 60 * 60 * 1000,
+            tripPassSessions: [...granted.slice(-19), sessionId]
+        }, { merge: true });
+    });
+}
+
+// POST /billing/create-trip-checkout — one-time Trip Pass purchase. Promo
+// codes are allowed so creator/partner codes made in Stripe work here; the
+// partner ref (from a ?ref= test link) rides along in metadata so creator
+// commissions can be matched to sales in the Stripe dashboard.
+app.post("/billing/create-trip-checkout", attachUserIfSignedIn, async (req, res) => {
+    if (!req.uid) {
+        return res.status(401).json({ error: "Sign in first to get a Trip Pass." });
+    }
+    if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_TRIP_PRICE_ID) {
+        return res.status(500).json({ error: "The Trip Pass isn't available yet." });
+    }
+    try {
+        const customerId = await ensureStripeCustomer(req.uid, req.body?.email);
+        const origin = req.get("origin") || `${req.protocol}://${req.get("host")}`;
+        const clean = v => (typeof v === "string" ? v.replace(/[^A-Za-z0-9 _-]/g, "").slice(0, 60) : "");
+        const session = await getStripe().checkout.sessions.create({
+            mode: "payment",
+            customer: customerId,
+            client_reference_id: req.uid,
+            line_items: [{ price: process.env.STRIPE_TRIP_PRICE_ID, quantity: 1 }],
+            allow_promotion_codes: true,
+            metadata: {
+                product: "trip_pass",
+                firebaseUid: req.uid,
+                partnerRef: clean(req.body?.partnerRef),
+                language: clean(req.body?.language),
+                testScore: clean(String(req.body?.testScore ?? ""))
+            },
+            success_url: `${origin}/app.html?trippack=done`,
+            cancel_url: `${origin}/app.html`,
+            managed_payments: { enabled: false }
+        });
+        res.json({ url: session.url });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Couldn't start checkout: " + (error.message || "unknown error") });
     }
 });
 
@@ -2653,6 +2763,8 @@ app.get("/billing/status", attachUserIfSignedIn, async (req, res) => {
         res.json({
             signedIn: true,
             premium: isPremium,
+            subscriber: !!record.subscriber,
+            tripPassUntil: record.tripPassUntil || null,
             trialEligible,
             trialDays: trialEligible ? PREMIUM_TRIAL_DAYS : 0,
             dailyLimit: limit,
@@ -2825,6 +2937,21 @@ app.post("/webhooks/stripe", async (req, res) => {
                 if (session.client_reference_id && session.customer) {
                     await setBillingRecord(session.client_reference_id, { stripeCustomerId: session.customer });
                 }
+                // Trip Pass: a one-time payment, so no subscription webhook
+                // follows — grant the pass here, once the money is in.
+                if (session.mode === "payment" && session.metadata?.product === "trip_pass" && session.payment_status === "paid") {
+                    const uid = session.client_reference_id || session.metadata?.firebaseUid || await uidForStripeCustomer(session.customer);
+                    if (uid) await grantTripPass(uid, session.id);
+                }
+                break;
+            }
+            case "checkout.session.async_payment_succeeded": {
+                // Slower payment methods (bank debits) confirm after checkout.
+                const session = event.data.object;
+                if (session.mode === "payment" && session.metadata?.product === "trip_pass") {
+                    const uid = session.client_reference_id || session.metadata?.firebaseUid || await uidForStripeCustomer(session.customer);
+                    if (uid) await grantTripPass(uid, session.id);
+                }
                 break;
             }
             case "customer.subscription.created":
@@ -2857,6 +2984,14 @@ app.post("/webhooks/stripe", async (req, res) => {
 // Daily practice reminder emails — opt-in, off until configured. See
 // reminders.js for how it works and which environment variables turn it on.
 require("./reminders")({ app, getDb: () => db, getAuth, SCENARIOS });
+
+// The free 60-second speaking test at /test — its questions, scoring,
+// shareable result links and results emails. See speaking-test.js.
+require("./speaking-test")({
+    app, getClient, MODEL, REASONING, LANGUAGES, rateLimit,
+    getDb: () => db, FieldValue,
+    isNonLatin: language => NON_LATIN_SCRIPT_LANGUAGES.has(language)
+});
 
 // Render (and most hosts) assign their own port via the PORT environment
 // variable — the app has to listen on whatever they hand it, not a
