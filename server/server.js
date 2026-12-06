@@ -545,6 +545,28 @@ app.use(["/__/auth", "/__/firebase"], async (req, res) => {
         res.status(502).send("Sign-in is temporarily unavailable. Please try again.");
     }
 });
+// ==============================
+// Short links for social bios and videos
+// ==============================
+// getecholy.com/tt, /ig, /yt, /fb are easy to say in a video and to type
+// from a bio that isn't clickable. Each one lands on the home page with UTM
+// tags, so GA4 credits the right platform instead of lumping it in "Direct".
+// Anything after the short code is kept: /tt/learn/spanish/ works too.
+const SHORT_LINKS = {
+    tt: { source: "tiktok", medium: "social" },
+    ig: { source: "instagram", medium: "social" },
+    yt: { source: "youtube", medium: "social" },
+    fb: { source: "facebook", medium: "social" }
+};
+app.get(/^\/(tt|ig|yt|fb)(\/.*)?$/i, (req, res) => {
+    const code = req.params[0].toLowerCase();
+    const rest = req.params[1] && req.params[1] !== "/" ? req.params[1] : "/";
+    const target = rest.startsWith("/") && !rest.startsWith("//") ? rest : "/";
+    const sl = SHORT_LINKS[code];
+    const q = new URLSearchParams({ utm_source: sl.source, utm_medium: sl.medium, utm_campaign: "bio" });
+    res.redirect(302, target + "?" + q.toString());
+});
+
 // Fonts and mascot images rarely change, so browsers may keep them for a
 // day instead of re-checking each one on every visit (pages themselves are
 // still re-checked every time, so deploys show up immediately).

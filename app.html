@@ -2151,6 +2151,10 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   .upgrade-plan-sub { font-size: 12px; color: var(--ink-soft); }
   .upgrade-go { background: var(--ink); color: var(--bg); border-radius: 999px; min-height: 52px; font-weight: 600; }
   .upgrade-go:hover { filter: none; opacity: 0.92; }
+  .upgrade-trip .upgrade-trip-go { background: var(--accent, #e85d4c); color: #fff; }
+  .upgrade-trip .upgrade-trip-fine { margin: 8px 0 0; }
+  .upgrade-or { margin: 14px 0 10px; font-size: 12px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
+  .upgrade-go.upgrade-go--secondary { background: transparent; color: var(--ink); border: 1.5px solid var(--border, #e5dde3); }
 </style>
 </head>
 <body>
@@ -2225,12 +2229,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     </div>
     <div class="onb-hello">
       <img class="onb-mascot" src="/mascot/mascot-wave.webp" width="560" height="670" alt="Chatto, Echoly's monkey mascot, waving hello">
-      <span class="onb-bubble" id="onbBubble">Hi, I'm Chatto! Pick a language and we'll start talking.</span>
+      <span class="onb-bubble" id="onbBubble">Hi, I'm Chatto! Where are you headed? Pick the language and we'll get you ready.</span>
     </div>
     
     <div class="onb-step" id="onbStep1">
-      <h2 class="onb-title">What language do you want to speak?</h2>
-      <p class="onb-sub">One tap and your first 5-minute lesson starts. No account needed.</p>
+      <h2 class="onb-title">What language will you need on your trip?</h2>
+      <p class="onb-sub">One tap and your first 5-minute trip conversation starts. No account needed.</p>
       <div class="onb-grid" id="onbLangGrid"></div>
       <p class="onb-signin">Already have an account? <button type="button" id="onbSignInBtn">Sign in</button></p>
     </div>
@@ -3501,6 +3505,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   // ads that promise a specific situation. ?friend=1 opens the friend chat
   // (linked from reminder emails that mention what the friend wants to ask).
   const requestedScenario = (urlParams.get("scenario") || "").slice(0, 80);
+  // ?goal=travel, ?trip=YYYY-MM-DD and ?dest=Madrid come from the landing
+  // page's trip planner. Saved before anything renders, so the home screen's
+  // countdown and travel conversations are there from the first visit.
+  const requestedGoal = urlParams.get("goal");
+  const requestedTripDate = urlParams.get("trip");
+  const requestedDest = (urlParams.get("dest") || "").replace(/[^\p{L}\p{N} .,'-]/gu, "").slice(0, 40);
   const requestedFriend = urlParams.get("friend") === "1";
   // Visitors who just finished the landing-page demo already had a 3-reply
   // conversation, so their first lesson gets a 2-question warm-up (not 5)
@@ -3523,6 +3533,28 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   function saveOnboarding(o) {
     try { localStorage.setItem(ONBOARDING_KEY, JSON.stringify(o)); } catch (e) { /* non-fatal */ }
   }
+
+  (function applyTripPlannerParams() {
+    if (requestedGoal && ["travel", "family", "work", "moving", "fun"].includes(requestedGoal)) {
+      const ob = loadOnboarding();
+      if (!ob.goal) saveOnboarding({ ...ob, goal: requestedGoal });
+    }
+    if (requestedTripDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedTripDate)) {
+      const t = new Date(requestedTripDate + "T12:00:00");
+      const days = (t - new Date()) / 86400000;
+      if (!isNaN(days) && days > -1 && days < 366) {
+        try {
+          localStorage.setItem("echoly_trip_v1", JSON.stringify({ date: requestedTripDate, dest: requestedDest || "", decided: true, updatedAt: new Date().toISOString() }));
+        } catch (e) { /* non-fatal */ }
+        try { trackEvent("trip_date_set", { source: "landing", destination: requestedDest || "" }); } catch (e) { /* analytics not ready */ }
+      }
+    } else if (requestedDest) {
+      try {
+        const cur = JSON.parse(localStorage.getItem("echoly_trip_v1") || "null") || {};
+        localStorage.setItem("echoly_trip_v1", JSON.stringify({ ...cur, dest: requestedDest }));
+      } catch (e) { /* non-fatal */ }
+    }
+  })();
 
   // ---------- Daily reminder email preference (signed-in learners only) ----------
   // { enabled, decided, tz, updatedAt } — synced to users/{uid} with the rest
@@ -3565,9 +3597,11 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 86400000);
   }
   function tripDaysText(n) {
-    if (n === 0) return "Your trip starts today!";
-    if (n === 1) return "1 day to your trip";
-    return `${n} days to your trip`;
+    const dest = (loadTrip().dest || "").trim();
+    const where = dest ? dest : "your trip";
+    if (n === 0) return dest ? `You leave for ${dest} today!` : "Your trip starts today!";
+    if (n === 1) return `1 day to ${where}`;
+    return `${n} days to ${where}`;
   }
   function renderTripCountdown() {
     const el = document.getElementById("tripCountdown");
@@ -3606,7 +3640,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     };
     card.querySelector(".reminder-yes").addEventListener("click", () => {
       if (!input.value) { input.focus(); return; }
-      saveTrip({ date: input.value, decided: true, updatedAt: new Date().toISOString() });
+      saveTrip({ ...loadTrip(), date: input.value, decided: true, updatedAt: new Date().toISOString() });
       const n = tripDaysLeft();
       trackEvent("trip_date_set", { source, days_left: n });
       syncToCloud();
@@ -5726,15 +5760,35 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         <li>🔥 Keep your streak going whenever you want</li>
         <li>🌍 All 34 languages and every lesson</li>
       </ul>
+      <div class="upgrade-trip" hidden>
+        <button type="button" class="upgrade-go upgrade-trip-go"></button>
+        <p class="upgrade-fine upgrade-trip-fine"></p>
+        <p class="upgrade-or">or subscribe</p>
+      </div>
       <div class="upgrade-plans" role="radiogroup" aria-label="Choose a plan" hidden></div>
-      <button type="button" class="upgrade-go"></button>
+      <button type="button" class="upgrade-go upgrade-sub-go"></button>
       <p class="upgrade-fine"></p>
       <button type="button" class="upgrade-later">Not now, I'll come back tomorrow</button>
     </div>`;
     const done = typeof dailyLimit === "number" ? `You've done all ${dailyLimit} of today's free conversations.` : "You've used today's free conversations.";
     overlay.querySelector(".modal-title").textContent = trial ? `You're on a roll! Try Premium free for ${days} days` : "You're on a roll! Keep going with Premium";
     overlay.querySelector(".modal-subtitle").textContent = done;
-    overlay.querySelector(".upgrade-go").textContent = trial ? `Start my free ${days}-day trial` : "Upgrade to Premium";
+    overlay.querySelector(".upgrade-sub-go").textContent = trial ? `Start my free ${days}-day trial` : "Upgrade to Premium";
+    // Trip Pass first: one payment, no subscription. Only when Stripe has it.
+    const tp = planInfo && planInfo.tripPack;
+    if (tp && typeof tp.amount === "number") {
+      const tripBox = overlay.querySelector(".upgrade-trip");
+      tripBox.hidden = false;
+      overlay.querySelector(".upgrade-trip-go").textContent = `✈️ Get a Trip Pass · ${formatMoney(tp.amount, tp.currency)}`;
+      overlay.querySelector(".upgrade-trip-fine").textContent = `One payment, ${tp.days || 30} days of unlimited practice. Nothing renews.`;
+      overlay.querySelector(".upgrade-sub-go").classList.add("upgrade-go--secondary");
+      overlay.querySelector(".upgrade-trip-go").addEventListener("click", () => {
+        overlay.remove();
+        try { sessionStorage.setItem(TRIP_PENDING_KEY, JSON.stringify({ language: selectedLanguage || "", score: "" })); } catch (e) { /* non-fatal */ }
+        trackEvent("trip_pass_clicked", { source: "upgrade_offer" });
+        startTripCheckout();
+      });
+    }
     // Yearly (preselected, best value) vs monthly, when both exist.
     const yearly = yearlyPlanInfo();
     let chosenPlan = yearly ? "yearly" : "monthly";
@@ -5775,7 +5829,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     const close = () => overlay.remove();
     overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
     overlay.querySelector(".upgrade-later").addEventListener("click", () => { trackEvent("upgrade_offer_dismissed"); close(); });
-    overlay.querySelector(".upgrade-go").addEventListener("click", () => { close(); startCheckout(chosenPlan); });
+    overlay.querySelector(".upgrade-sub-go").addEventListener("click", () => { close(); startCheckout(chosenPlan); });
     document.body.appendChild(overlay);
   }
 
@@ -6365,6 +6419,9 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   }
 
   function maybeStartRequestedLesson() {
+    // First visit with a situation but no language: let onboarding ask
+    // which language (it opens this situation right after the tap).
+    if (requestedScenario && !LANGUAGES.includes(requestedLanguage) && !loadOnboarding().done && !hasAnyProgress()) return false;
     const lang = LANGUAGES.includes(requestedLanguage) ? requestedLanguage : selectedLanguage;
     const lesson = requestedScenario ? PATH.find(l => l.id === requestedScenario) : null;
     if (!lang || (requestedScenario && !lesson)) return false;
@@ -6454,7 +6511,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     const lang = onbLanguage || selectedLanguage;
     const g = GOALS[onbGoal] || null;
     const bubbles = {
-      1: onbLanguage ? `${LANGUAGE_HELLOS[onbLanguage] || "Hi!"} I'm Chatto. Tap ${onbLanguage} and we'll start talking.` : "Hi, I'm Chatto! Pick a language and we'll start talking.",
+      1: onbLanguage ? `${LANGUAGE_HELLOS[onbLanguage] || "Hi!"} I'm Chatto. Tap ${onbLanguage} and we'll get you ready for your trip.` : "Hi, I'm Chatto! Where are you headed? Pick the language and we'll get you ready.",
       2: `${LANGUAGE_HELLOS[lang] || "Hi!"} ${lang} it is. Great choice.`,
       3: g ? `Got it, ${g.eyebrow}. I'll pick situations that match.` : "Got it. I'll pick situations that match.",
       4: "Little and often beats cramming.",
@@ -6501,12 +6558,22 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     const btn = e.target.closest("[data-lang]");
     if (!btn) return;
     onbLanguage = btn.dataset.lang;
+    // Echoly is for trip prep now: a learner who didn't say otherwise gets
+    // the travel conversations on home and the trip-date question.
+    if (!onbGoal && !loadOnboarding().goal) onbGoal = "travel";
     btn.classList.add("selected");
     trackEvent("onboarding_answer", { question: "language", answer: onbLanguage });
-    // Straight into the first lesson (Learn step first, then the chat).
+    // Straight into the first lesson (Learn step first, then the chat) —
+    // or the trip situation they tapped on the landing page.
     setTimeout(() => {
       finishOnboarding("one_tap");
-      if (PATH.length) openIntro(PATH[0]);
+      const wanted = (requestedScenario && !requestedTopicConsumed) ? PATH.find(l => l.id === requestedScenario) : null;
+      if (wanted) {
+        requestedTopicConsumed = true;
+        window.history.replaceState({}, "", location.pathname);
+        trackEvent("deeplink_lesson_opened", { language: selectedLanguage, scenario: wanted.id });
+        openIntro(wanted);
+      } else if (PATH.length) openIntro(PATH[0]);
     }, 160);
   });
   onbGoalGridEl.addEventListener("click", e => {

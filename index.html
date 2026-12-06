@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Echoly — Practice real conversations in 34 languages</title>
-<meta name="description" content="Stop memorizing word lists. Echoly drops you into real-life situations — ordering dinner, meeting the in-laws, a job interview — with an AI conversation partner that talks back and coaches you. Free to try, no signup needed.">
+<title>Echoly — Practice the conversations before your trip</title>
+<meta name="description" content="Rehearse the conversations you'll actually have abroad: ordering at a café, checking into a hotel, asking directions, the pharmacy. An AI partner plays the local and corrects you as you go. Free to try, no signup.">
 <meta name="theme-color" content="#e85d4c">
 <link rel="canonical" href="https://getecholy.com/">
 
@@ -14,16 +14,16 @@
 <link rel="manifest" href="/manifest.webmanifest">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="Echoly — Practice real conversations in 34 languages">
-<meta property="og:description" content="Not vocab drills. Real conversations for real-life situations, with an AI partner that coaches you as you go.">
+<meta property="og:title" content="Echoly — Practice the conversations before your trip">
+<meta property="og:description" content="Speak like a local on your next trip. Rehearse real travel conversations with an AI partner that plays the local and coaches you.">
 <meta property="og:image" content="https://getecholy.com/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Echoly: stop memorizing words, start talking. Chatto the monkey reading, talking and listening.">
 <meta property="og:url" content="https://getecholy.com/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Echoly — Practice real conversations in 34 languages">
-<meta name="twitter:description" content="Not vocab drills. Real conversations for real-life situations, with an AI partner that coaches you as you go.">
+<meta name="twitter:title" content="Echoly — Practice the conversations before your trip">
+<meta name="twitter:description" content="Speak like a local on your next trip. Rehearse real travel conversations with an AI partner that plays the local and coaches you.">
 <meta name="twitter:image" content="https://getecholy.com/og-image.png?v=2">
 
 <script>
@@ -100,7 +100,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   "url": "https://getecholy.com/",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Any (web browser)",
-  "description": "AI conversation practice for real-life situations in 34 languages.",
+  "description": "AI conversation practice for travellers: rehearse the conversations you will have on your trip.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
 }
 </script>
@@ -421,6 +421,62 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   .plan li::before { content: "✓"; color: var(--accent); font-weight: 800; margin-right: 9px; }
   @media (max-width: 680px) { .plans { grid-template-columns: 1fr; } }
 
+
+  /* Trip planner (hero) */
+  .trip-form { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; max-width: 540px; box-shadow: 0 14px 30px -22px rgba(34,24,37,0.45); }
+  .trip-form-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+  .trip-form label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin: 0 0 5px 2px; }
+  .trip-form select, .trip-form input[type=date] {
+    width: 100%; font: inherit; font-size: 15.5px; padding: 12px 12px; border-radius: 11px; border: 1.5px solid var(--border);
+    background: var(--bg); color: var(--ink); min-height: 48px;
+  }
+  .trip-form select:focus, .trip-form input:focus { outline: none; border-color: var(--accent); }
+  .trip-form .btn { width: 100%; margin-top: 12px; }
+  .trip-form-alt { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-size: 14px; }
+  .trip-form-alt a { color: var(--ink-soft); font-weight: 600; }
+  .trip-form-alt a:hover { color: var(--ink); }
+  @media (max-width: 520px) { .trip-form-row { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    /* Phones: headline, one line of why, then the trip planner, then the demo. */
+    .hero-copy .hero-sub { order: 2; margin: 16px 0 18px; }
+    .trip-form { order: 3; width: 100%; }
+    .trip-form-alt { order: 3; margin-bottom: 4px; }
+    .hero-visual { order: 4; }
+    .hero-note { order: 5; margin-top: 14px; }
+  }
+
+  /* Trip situations */
+  .moments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .moment { background: var(--surface); border-radius: var(--radius); padding: 22px; border: 1px solid var(--border); }
+  .moment .m-ico { font-size: 26px; display: block; margin-bottom: 10px; }
+  .moment h3 { font-size: 18px; margin-bottom: 10px; }
+  .moment ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; }
+  .moment a { text-decoration: none; font-size: 14.5px; color: var(--ink-soft); font-weight: 600; }
+  .moment a:hover { color: var(--accent); }
+  .moment a::after { content: " →"; opacity: 0; transition: opacity 0.15s ease; }
+  .moment a:hover::after { opacity: 1; }
+  @media (max-width: 960px) { .moments { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .moments { grid-template-columns: 1fr; } }
+
+  /* Destinations */
+  .dests { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .dest { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .dest b { font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; }
+  .dest .dest-where { font-size: 13.5px; color: var(--ink-soft); flex: 1; }
+  .dest a { font-size: 14px; font-weight: 700; color: var(--accent); text-decoration: none; margin-top: 8px; }
+  .dest a + a { margin-top: 2px; color: var(--ink-soft); font-weight: 600; }
+  .dest a:hover { text-decoration: underline; }
+  @media (max-width: 960px) { .dests { grid-template-columns: 1fr 1fr; } }
+  .more-langs { margin-top: 26px; }
+  .more-langs summary { cursor: pointer; font-weight: 700; color: var(--accent); list-style: none; }
+  .more-langs summary::-webkit-details-marker { display: none; }
+  .more-langs .langs { margin-top: 14px; }
+
+  /* Three plans, Trip Pass first */
+  .plans.plans-3 { grid-template-columns: repeat(3, 1fr); max-width: none; }
+  @media (max-width: 900px) { .plans.plans-3 { grid-template-columns: 1fr; max-width: 520px; } }
+  .plan-tag { display: inline-block; align-self: flex-start; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-dark); margin-bottom: 10px; }
+
   /* FAQ */
   .faq { max-width: 760px; }
   .faq details { border-bottom: 1px solid var(--border); padding: 18px 0; }
@@ -501,8 +557,8 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     </a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#how">How it works</a>
-      <a href="#situations">Situations</a>
-      <a href="#languages">Languages</a>
+      <a href="#situations">Trip situations</a>
+      <a href="#destinations">Destinations</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
       <a href="/learn/">Phrase guides</a>
@@ -515,19 +571,55 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   </div>
 </header>
 
-<main>
+<main id="top">
   <!-- Hero -->
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow">AI conversation practice · 34 languages</span>
-        <h1>Stop memorizing words.<br>Start <em>having conversations.</em></h1>
-        <p class="hero-sub">Real-life situations, from ordering dinner to a job interview. Talk or type: Chatto answers you and corrects your mistakes as you go.</p>
-        <div class="hero-ctas">
-          <a class="btn btn-primary js-app-cta" href="/app.html" data-track="hero_try">Start a free conversation →</a>
-          <a class="btn btn-ghost" href="/test" data-track="hero_test">🎤 Test your speaking (60 sec)</a>
+        <span class="eyebrow">Trip prep · AI conversation practice</span>
+        <h1>Speak like a local on your <em>next trip.</em></h1>
+        <p class="hero-sub">Rehearse the conversations you'll actually have abroad, before you're in them. Chatto plays the waiter, the hotel clerk or the taxi driver, and corrects you right as you go.</p>
+        <form class="trip-form" id="tripForm" autocomplete="off">
+          <div class="trip-form-row">
+            <div>
+              <label for="tripDest">Where are you going?</label>
+              <select id="tripDest" required>
+                <option value="" disabled selected>Pick a destination</option>
+                <optgroup label="Spanish">
+                  <option value="Spanish|Spain">Spain (Madrid, Barcelona…)</option>
+                  <option value="Spanish|Mexico City">Mexico</option>
+                  <option value="Spanish|Latin America">Elsewhere in Latin America</option>
+                </optgroup>
+                <optgroup label="French">
+                  <option value="French|Paris">France</option>
+                  <option value="French|Quebec">Quebec</option>
+                </optgroup>
+                <optgroup label="Italian">
+                  <option value="Italian|Italy">Italy</option>
+                </optgroup>
+                <optgroup label="Portuguese">
+                  <option value="Portuguese|Portugal">Portugal</option>
+                  <option value="Portuguese|Brazil">Brazil</option>
+                </optgroup>
+                <optgroup label="German">
+                  <option value="German|Germany">Germany</option>
+                  <option value="German|Austria">Austria or Switzerland</option>
+                </optgroup>
+                <option value="|">Somewhere else</option>
+              </select>
+            </div>
+            <div>
+              <label for="tripDate">When do you leave?</label>
+              <input type="date" id="tripDate" aria-label="Trip date (optional)">
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit" data-track="hero_trip_start">Start practising for my trip →</button>
+        </form>
+        <div class="trip-form-alt">
+          <a href="/test" data-track="hero_test">🎤 Test your speaking (60 sec)</a>
+          <a href="/learn/" data-track="hero_guides">📖 Free trip phrase guides</a>
         </div>
-        <div class="hero-note"><span>No signup to try</span><span>Talk mode: speak and hear replies</span><span>Total beginners welcome</span></div>
+        <div class="hero-note"><span>No signup to try</span><span>Talk out loud or type</span><span>Total beginners welcome</span></div>
       </div>
 
       <div class="hero-visual">
@@ -567,27 +659,27 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">How it works</span>
-        <h2>A 300-day streak, and you still freeze when the waiter asks you something.</h2>
-        <p>Most apps teach you strings of words. Echoly teaches you the phrases a situation needs, then has you use them in a real back-and-forth.</p>
+        <h2>You memorized the phrasebook. Then the waiter asked you something back.</h2>
+        <p>Phrasebooks and apps teach you words. Echoly teaches you what a travel moment needs, then has you use it in a real back-and-forth, so you don't freeze when it happens for real.</p>
       </div>
       <div class="steps">
         <div class="step">
           <img class="step-mascot" src="/mascot/mascot-thinking.webp" width="84" height="84" alt="" loading="lazy">
           <div class="step-num">1</div>
-          <h3>Pick a situation</h3>
-          <p>Follow the guided path from "say hello" to "negotiate a salary," or describe anything you're nervous about.</p>
+          <h3>Tell us where you're going</h3>
+          <p>Pick your destination and when you leave. Echoly counts down with you and lines up the moments you'll actually hit.</p>
         </div>
         <div class="step">
           <img class="step-mascot" src="/mascot/mascot-reading2.webp" width="84" height="84" alt="" loading="lazy">
           <div class="step-num">2</div>
-          <h3>Learn the key phrases</h3>
-          <p>A quick warm-up with audio, so you know what you're saying before you say it.</p>
+          <h3>Learn the phrases for the moment</h3>
+          <p>A two-minute warm-up with audio for ordering, check-in or directions, so you know what you're saying before you say it.</p>
         </div>
         <div class="step">
           <img class="step-mascot" src="/mascot/mascot-microphone.webp" width="84" height="84" alt="" loading="lazy">
           <div class="step-num">3</div>
-          <h3>Have the conversation</h3>
-          <p>Chatto plays the barista, the landlord or the in-laws. Type or talk out loud with 🎧 Talk mode, and he corrects you right under what you said.</p>
+          <h3>Rehearse it out loud</h3>
+          <p>Chatto plays the local. Talk out loud with 🎧 Talk mode or type, and he corrects you right under what you said. Five minutes a day before you fly.</p>
         </div>
       </div>
     </div>
@@ -597,43 +689,79 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   <section class="section situations" id="situations">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow">Situations</span>
-        <h2>From your very first "hello" to a job interview.</h2>
-        <p>A guided path of 106 lessons that unlock one by one, so you always know what to practice next.</p>
+        <span class="eyebrow">Trip situations</span>
+        <h2>Every conversation from the airport to the last dinner.</h2>
+        <p>Tap any moment to rehearse it now. Each one starts with a short warm-up of the key phrases, so total beginners can do it too.</p>
       </div>
-      <div class="levels">
-        <div class="level lv-intro">
-          <span class="level-tag">Intro · 16 lessons</span>
-          <h3>Never studied it?</h3>
-          <p>A patient tutor hands you each phrase to try.</p>
-          <p class="level-eg">Greetings &amp; farewells · Introduce yourself · Ordering food &amp; drinks</p>
+      <div class="moments">
+        <div class="moment">
+          <span class="m-ico">🛬</span>
+          <h3>Arriving</h3>
+          <ul>
+            <li><a href="/app.html?scenario=order_taxi&amp;goal=travel" data-track="moment_click">Get a taxi from the airport</a></li>
+            <li><a href="/app.html?scenario=hotel_checkin&amp;goal=travel" data-track="moment_click">Check into your hotel</a></li>
+            <li><a href="/app.html?scenario=exchange_currency&amp;goal=travel" data-track="moment_click">Change money</a></li>
+            <li><a href="/app.html?scenario=ask_wifi_password&amp;goal=travel" data-track="moment_click">Ask for the Wi-Fi password</a></li>
+          </ul>
         </div>
-        <div class="level lv-beg">
-          <span class="level-tag">Beginner · 30 lessons</span>
-          <h3>Everyday errands</h3>
-          <p>The situations you'll hit on day one.</p>
-          <p class="level-eg">Order a coffee · Ask for directions · Buy a train ticket</p>
+        <div class="moment">
+          <span class="m-ico">🍽️</span>
+          <h3>Eating and drinking</h3>
+          <ul>
+            <li><a href="/app.html?scenario=cafe_order&amp;goal=travel" data-track="moment_click">Order a coffee</a></li>
+            <li><a href="/app.html?scenario=restaurant_reservation&amp;goal=travel" data-track="moment_click">Book a table</a></li>
+            <li><a href="/app.html?scenario=ask_recommendation&amp;goal=travel" data-track="moment_click">Ask what to order</a></li>
+            <li><a href="/app.html?scenario=order_water&amp;goal=travel" data-track="moment_click">Ask for water and the bill</a></li>
+          </ul>
         </div>
-        <div class="level lv-int">
-          <span class="level-tag">Intermediate · 30 lessons</span>
-          <h3>Living your life</h3>
-          <p>Real back-and-forth with real stakes.</p>
-          <p class="level-eg">Check into a hotel · Meet a new coworker · Book a doctor's appointment</p>
+        <div class="moment">
+          <span class="m-ico">🗺️</span>
+          <h3>Getting around</h3>
+          <ul>
+            <li><a href="/app.html?scenario=directions&amp;goal=travel" data-track="moment_click">Ask for directions</a></li>
+            <li><a href="/app.html?scenario=ticket_purchase&amp;goal=travel" data-track="moment_click">Buy a train ticket</a></li>
+            <li><a href="/app.html?scenario=ask_bathroom&amp;goal=travel" data-track="moment_click">Find a bathroom</a></li>
+            <li><a href="/app.html?scenario=ask_photo&amp;goal=travel" data-track="moment_click">Ask someone to take your photo</a></li>
+          </ul>
         </div>
-        <div class="level lv-adv">
-          <span class="level-tag">Advanced · 30 lessons</span>
-          <h3>The hard ones</h3>
-          <p>Where fluency actually gets tested.</p>
-          <p class="level-eg">Interview for a job · Negotiate a salary offer · Describe symptoms to a doctor</p>
+        <div class="moment">
+          <span class="m-ico">🛍️</span>
+          <h3>Shopping and markets</h3>
+          <ul>
+            <li><a href="/app.html?scenario=market_haggle&amp;goal=travel" data-track="moment_click">Bargain at a market</a></li>
+            <li><a href="/app.html?scenario=ask_price&amp;goal=travel" data-track="moment_click">Ask how much something costs</a></li>
+            <li><a href="/app.html?scenario=ask_clothing_size&amp;goal=travel" data-track="moment_click">Ask for your size</a></li>
+            <li><a href="/app.html?scenario=buy_phone_charger&amp;goal=travel" data-track="moment_click">Buy a phone charger</a></li>
+          </ul>
+        </div>
+        <div class="moment">
+          <span class="m-ico">👋</span>
+          <h3>Meeting people</h3>
+          <ul>
+            <li><a href="/app.html?scenario=introduce_self&amp;goal=travel" data-track="moment_click">Introduce yourself</a></li>
+            <li><a href="/app.html?scenario=thank_host&amp;goal=travel" data-track="moment_click">Thank your host</a></li>
+            <li><a href="/app.html?scenario=new_acquaintance_hobbies&amp;goal=travel" data-track="moment_click">Chat with someone you just met</a></li>
+            <li><a href="/app.html?scenario=discuss_weather_travel&amp;goal=travel" data-track="moment_click">Talk about your trip</a></li>
+          </ul>
+        </div>
+        <div class="moment">
+          <span class="m-ico">🆘</span>
+          <h3>When something goes wrong</h3>
+          <ul>
+            <li><a href="/app.html?scenario=lost_and_found&amp;goal=travel" data-track="moment_click">Report something lost</a></li>
+            <li><a href="/app.html?scenario=doctor_visit&amp;goal=travel" data-track="moment_click">See a doctor</a></li>
+            <li><a href="/app.html?scenario=asking_for_help_basics&amp;goal=travel" data-track="moment_click">Ask for help</a></li>
+            <li><a href="/app.html?scenario=customer_service&amp;goal=travel" data-track="moment_click">Sort out a problem</a></li>
+          </ul>
         </div>
       </div>
       <div class="custom-banner">
         <span class="ico">✏️</span>
         <div>
-          <b>Or practice exactly what's coming up for you.</b>
-          <span>Got a date, a dentist appointment or a dinner with the in-laws next week? Describe it and rehearse it right now.</span>
+          <b>Or rehearse exactly what's on your itinerary.</b>
+          <span>A cooking class in Rome, a wine tour in Porto, renting a scooter in Lisbon? Describe it and practise it right now.</span>
         </div>
-        <a class="btn btn-light js-app-cta" href="/app.html" data-track="custom_try">Try your own situation</a>
+        <a class="btn btn-light js-app-cta" href="/app.html?goal=travel" data-track="custom_try">Practise your own situation</a>
       </div>
     </div>
   </section>
@@ -645,24 +773,34 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         <div class="extra"><span>🌐</span><div><b>Translations on tap</b><p>Tap any line to see it in your language.</p></div></div>
         <div class="extra"><span>🧠</span><div><b>Phrases that stick</b><p>Quick reviews bring them back before you forget.</p></div></div>
         <div class="extra"><span>🎮</span><div><b>60-second games</b><p>Speed rounds built from your own words.</p></div></div>
-        <div class="extra"><span>🔥</span><div><b>Streaks &amp; goals</b><p>A daily goal, synced on all your devices.</p></div></div>
+        <div class="extra"><span>✈️</span><div><b>Trip countdown</b><p>A few minutes a day until you fly.</p></div></div>
       </div>
     </div>
   </section>
 
-  <!-- Languages -->
-  <section class="section" id="languages" style="padding-top:0">
+  <!-- Destinations -->
+  <section class="section" id="destinations" style="padding-top:0">
     <div class="wrap">
       <div class="langs-head">
         <div class="section-head">
-          <span class="eyebrow">Languages</span>
-          <h2>34 languages. Pick one and start talking.</h2>
-          <p>Echoly also explains everything in the language you already speak, not only English.</p>
+          <span class="eyebrow">Destinations</span>
+          <h2>Where are you headed?</h2>
+          <p>Each destination has a free phrase guide you can read on the plane, and a conversation you can rehearse today.</p>
         </div>
-        <img class="langs-mascot" src="/mascot/mascot-globe.webp" width="330" height="330" alt="Chatto holding a globe" loading="lazy">
+        <img class="langs-mascot" src="/mascot/mascot-travel.webp" width="330" height="330" alt="Chatto ready to travel" loading="lazy">
       </div>
-      <div class="langs" id="langList"></div>
-      <p class="langs-note">Non-Latin scripts like Japanese, Arabic and Hindi come with romanization, so you can read along from day one.</p>
+      <div class="dests">
+        <div class="dest"><b>Spanish</b><span class="dest-where">Spain, Mexico, Latin America</span><a href="/app.html?lang=Spanish&amp;scenario=cafe_order&amp;goal=travel" data-track="dest_practice" data-lang="Spanish">Practise now →</a><a href="/learn/spanish/mexico-city.html" data-track="dest_guide" data-lang="Spanish">Mexico City phrase guide</a></div>
+        <div class="dest"><b>French</b><span class="dest-where">France, Quebec, Belgium</span><a href="/app.html?lang=French&amp;scenario=cafe_order&amp;goal=travel" data-track="dest_practice" data-lang="French">Practise now →</a><a href="/learn/french/paris.html" data-track="dest_guide" data-lang="French">Paris phrase guide</a></div>
+        <div class="dest"><b>Italian</b><span class="dest-where">Rome, Florence, the coast</span><a href="/app.html?lang=Italian&amp;scenario=cafe_order&amp;goal=travel" data-track="dest_practice" data-lang="Italian">Practise now →</a><a href="/learn/italian/rome.html" data-track="dest_guide" data-lang="Italian">Rome phrase guide</a></div>
+        <div class="dest"><b>Portuguese</b><span class="dest-where">Portugal, Brazil</span><a href="/app.html?lang=Portuguese&amp;scenario=cafe_order&amp;goal=travel" data-track="dest_practice" data-lang="Portuguese">Practise now →</a><a href="/learn/portuguese/" data-track="dest_guide" data-lang="Portuguese">Portuguese phrase guides</a></div>
+        <div class="dest"><b>German</b><span class="dest-where">Germany, Austria, Switzerland</span><a href="/app.html?lang=German&amp;scenario=cafe_order&amp;goal=travel" data-track="dest_practice" data-lang="German">Practise now →</a><a href="/learn/german/" data-track="dest_guide" data-lang="German">German phrase guides</a></div>
+      </div>
+      <details class="more-langs">
+        <summary>Going somewhere else? Echoly covers 34 languages</summary>
+        <div class="langs all" id="langList"></div>
+        <p class="langs-note">Non-Latin scripts like Japanese, Arabic and Thai come with romanization, so you can read along from day one.</p>
+      </details>
     </div>
   </section>
 
@@ -671,31 +809,43 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Pricing</span>
-        <h2>Free to start. Seriously.</h2>
-        <p>Try your first lesson as a guest, no account needed. When you're hooked, a free account keeps your progress.</p>
+        <h2>One trip, one payment.</h2>
+        <p>Start free as a guest, no account needed. When your trip gets close, a Trip Pass unlocks unlimited practice with no subscription.</p>
       </div>
-      <div class="plans">
+      <div class="plans plans-3">
+        <div class="plan plan-featured" id="tripPlan">
+          <span class="plan-tag">Best for one trip</span>
+          <h3>✈️ Trip Pass</h3>
+          <div class="plan-price" id="tripPrice">One-time</div>
+          <p id="tripLine">One payment. Unlimited practice until you fly. Nothing renews.</p>
+          <ul>
+            <li>Unlimited conversations, every day</li>
+            <li id="tripDaysItem">Unlimited practice for your whole trip prep</li>
+            <li>No subscription, nothing to cancel</li>
+          </ul>
+          <a class="btn btn-primary" href="/app.html?trippack=1&amp;goal=travel" data-track="pricing_trippass">Get my Trip Pass</a>
+        </div>
         <div class="plan">
           <h3>Free</h3>
           <div class="plan-price">$0</div>
-          <p>Everything you need to build a daily habit.</p>
+          <p>Enough to get the basics down before you go.</p>
           <ul>
             <li>5 conversations a day</li>
-            <li>All 34 languages and 106 lessons</li>
-            <li>Review, games and streaks</li>
+            <li>Every trip situation and language</li>
+            <li>Free phrase guides for each destination</li>
           </ul>
-          <a class="btn btn-ghost js-app-cta" href="/app.html" data-track="pricing_free">Start for free</a>
+          <a class="btn btn-ghost js-app-cta" href="/app.html?goal=travel" data-track="pricing_free">Start for free</a>
         </div>
-        <div class="plan plan-featured">
+        <div class="plan">
           <h3>Premium</h3>
           <div class="plan-price" id="premiumPrice">✨ <small>7 days free</small></div>
-          <p id="premiumTrialLine">Try it free for 7 days. For when 5 conversations a day isn't enough.</p>
+          <p id="premiumTrialLine">For frequent travellers and anyone learning for the long haul.</p>
           <ul>
-            <li>Everything in Free</li>
-            <li>No daily conversation cap</li>
+            <li>Everything in the Trip Pass</li>
+            <li>Every trip, all year</li>
             <li>Cancel anytime from your account</li>
           </ul>
-          <a class="btn btn-primary js-app-cta" href="/app.html" data-track="pricing_premium">Start free, try Premium in the app</a>
+          <a class="btn btn-ghost js-app-cta" href="/app.html?goal=travel" data-track="pricing_premium">Start free, try Premium in the app</a>
         </div>
       </div>
       <p class="langs-note">Invite a friend and you'll both get extra free conversations every day.</p>
@@ -711,6 +861,14 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       </div>
       <div class="faq">
         <details>
+          <summary>How long before my trip should I start?</summary>
+          <p>Two to four weeks is ideal: five or ten minutes a day is enough to handle ordering, check-in, directions and small talk. Leaving in a few days? Focus on the "Arriving" and "Eating and drinking" situations and you'll cover most of what you'll say.</p>
+        </details>
+        <details>
+          <summary>Is the Trip Pass a subscription?</summary>
+          <p>No. It's a single payment for unlimited practice over a set number of days, and it simply ends. Nothing renews and there's nothing to cancel.</p>
+        </details>
+        <details>
           <summary>Do I need an account?</summary>
           <p>Not to try it. You can have a few full conversations as a guest right away. Creating a free account (email or Google, about 10 seconds) saves your progress and streak, syncs them across devices, and gives you 5 free conversations every day. Anything you practiced as a guest carries over.</p>
         </details>
@@ -719,8 +877,8 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
           <p>Yes. The Intro lessons are built for total beginners: a patient tutor hands you each phrase to try, with its meaning, one at a time. You'll say your first real sentences in your first session.</p>
         </details>
         <details>
-          <summary>How is this different from Duolingo or other apps?</summary>
-          <p>Most apps teach you to recognize words. Echoly makes you produce them in a live back-and-forth, which is the part of real conversations that's actually hard. Many people use both: apps for vocabulary, Echoly to practice actually speaking.</p>
+          <summary>Why not just use Google Translate on the trip?</summary>
+          <p>Translate is great for reading a menu. It's awkward in a live conversation, and people warm up fast when you make the effort to speak. Echoly gets you ready to say the first few lines yourself, and to understand what comes back.</p>
         </details>
         <details>
           <summary>Can I practice speaking out loud?</summary>
@@ -743,9 +901,9 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     <div class="wrap">
       <div class="final-card">
         <img class="final-mascots" src="/mascot/mascot-trio.webp" width="960" height="440" alt="Chatto reading, talking into a microphone and listening on headphones" loading="lazy">
-        <h2>Your next real conversation<br>starts in two minutes.</h2>
-        <p>Pick a language, pick a situation and say hello. Chatto's ready when you are. No signup, no credit card.</p>
-        <a class="btn btn-primary js-app-cta" href="/app.html" data-track="final_try">Start a free conversation →</a>
+        <h2>Land ready to talk.</h2>
+        <p>Pick where you're going and rehearse your first conversation in two minutes. No signup, no credit card.</p>
+        <a class="btn btn-primary" href="#top" data-track="final_try">Plan my trip practice →</a>
       </div>
     </div>
   </section>
@@ -795,7 +953,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   LANGS.forEach(function (l, i) {
     var a = document.createElement("a");
     a.className = i < SHOW_FIRST ? "lang" : "lang lang-more";
-    a.href = "/app.html?lang=" + encodeURIComponent(l[0]);
+    a.href = "/app.html?lang=" + encodeURIComponent(l[0]) + "&goal=travel";
     a.setAttribute("data-track", "language_click");
     a.setAttribute("data-lang", l[0]);
     var b = document.createElement("b"); b.textContent = l[0];
@@ -862,6 +1020,61 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       yl.textContent = "or " + ym + "/yr" + (save > 0 ? " (save " + save + "%)" : "");
       el.insertAdjacentElement("afterend", yl);
     }
+  }).catch(function () {});
+})();
+</script>
+<script>
+// ---------- Trip planner (hero) ----------
+// Destination sets the language; the trip date (optional) is saved by the
+// app and drives the "12 days to your trip" countdown. First lesson is the
+// café order: short, friendly, and has a phrase warm-up for total beginners.
+(function () {
+  var form = document.getElementById("tripForm");
+  var dest = document.getElementById("tripDest");
+  var date = document.getElementById("tripDate");
+  if (!form || !dest || !date) return;
+  try {
+    var d = new Date(), z = function (n) { return String(n).padStart(2, "0"); };
+    date.min = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+  } catch (e) {}
+  var urlLang = new URLSearchParams(location.search).get("lang");
+  if (urlLang) {
+    for (var i = 0; i < dest.options.length; i++) {
+      if (dest.options[i].value.split("|")[0].toLowerCase() === urlLang.toLowerCase()) { dest.selectedIndex = i; break; }
+    }
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!dest.value && dest.value !== "|") { dest.focus(); return; }
+    var parts = dest.value.split("|");
+    var lang = parts[0], place = parts[1] || "";
+    var q = new URLSearchParams({ goal: "travel" });
+    if (lang) { q.set("lang", lang); q.set("scenario", "cafe_order"); }
+    if (place) q.set("dest", place);
+    if (date.value) q.set("trip", date.value);
+    try { trackEvent("trip_planner_submit", { language: lang || "other", destination: place || "other", has_date: date.value ? 1 : 0 }); } catch (err) {}
+    location.href = "/app.html?" + q.toString();
+  });
+  document.querySelectorAll('a[href="#top"]').forEach(function (a) {
+    a.addEventListener("click", function () { setTimeout(function () { try { dest.focus(); } catch (e) {} }, 400); });
+  });
+})();
+
+// Trip Pass price, from Stripe via the server. Hidden if the Trip Pass
+// isn't switched on (no STRIPE_TRIP_PRICE_ID), so nobody hits a dead button.
+(function () {
+  fetch("/billing/plan").then(function (r) { return r.json(); }).then(function (d) {
+    var card = document.getElementById("tripPlan");
+    if (!card) return;
+    var t = d && d.tripPack;
+    if (!t || typeof t.amount !== "number") { card.style.display = "none"; return; }
+    var money;
+    try { money = new Intl.NumberFormat(undefined, { style: "currency", currency: t.currency || "USD", maximumFractionDigits: t.amount % 100 ? 2 : 0 }).format(t.amount / 100); }
+    catch (e) { money = "$" + (t.amount / 100).toFixed(2); }
+    var el = document.getElementById("tripPrice");
+    if (el) { el.textContent = money; var sm = document.createElement("small"); sm.textContent = " one-time"; el.appendChild(sm); }
+    var li = document.getElementById("tripDaysItem");
+    if (li && t.days) li.textContent = t.days + " days of unlimited practice";
   }).catch(function () {});
 })();
 </script>
